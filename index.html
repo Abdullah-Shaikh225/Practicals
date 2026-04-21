@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Practicals — Lab Experiments</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141416;
+    --surface2: #1a1a1e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #7c6aff;
+    --accent2: #a594ff;
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.12);
+    --amber: #f5a623;
+    --text: #f0eeff;
+    --muted: #8a87a0;
+    --dim: #4a4760;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(124,106,255,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner { max-width: 900px; margin: 0 auto; position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .header-left {}
+  .header-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(124,106,255,0.35);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 14px;
+  }
+  .site-header h1 {
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .site-header h1 span { color: var(--accent2); }
+  .site-header p {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── CHAT TOGGLE BUTTON ── */
+  .chat-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,106,255,0.15);
+    border: 1px solid rgba(124,106,255,0.4);
+    color: var(--accent2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .chat-toggle-btn:hover { background: rgba(124,106,255,0.25); }
+  .chat-toggle-btn:active { transform: scale(0.97); }
+  .chat-toggle-btn .btn-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* ── LAYOUT ── */
+  .main { max-width: 900px; margin: 0 auto; padding: 2rem; display: flex; gap: 1.5rem; align-items: flex-start; }
+
+  /* ── SIDEBAR / NAV ── */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 24px;
+  }
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-bottom: 3px;
+    transition: background 0.15s, color 0.15s;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-btn.active {
+    background: rgba(124,106,255,0.15);
+    color: var(--accent2);
+    border-color: rgba(124,106,255,0.3);
+  }
+  .nav-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 1px 6px;
+    flex-shrink: 0;
+  }
+  .nav-btn.active .nav-num { background: rgba(124,106,255,0.25); color: var(--accent2); }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; min-width: 0; }
+  .exp-panel { display: none; animation: fadeIn 0.2s ease; }
+  .exp-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .exp-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .exp-hero::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(124,106,255,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .exp-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .exp-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: rgba(124,106,255,0.2);
+    color: var(--accent2);
+    border: 1px solid rgba(124,106,255,0.3);
+    border-radius: 5px;
+    padding: 3px 9px;
+  }
+  .exp-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(62,207,142,0.2);
+    border-radius: 5px;
+    padding: 3px 9px;
+  }
+  .exp-hero h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .aim-text {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+    line-height: 1.7;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .card-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .card-body { padding: 16px; }
+
+  /* ── CODE ── */
+  pre.code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #c8c2ff;
+    background: #0a0a0c;
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 380px;
+    white-space: pre;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .kw { color: #ff79c6; }
+  .fn { color: #8be9fd; }
+  .str { color: #f1fa8c; }
+  .cm { color: #4a4a6a; font-style: italic; }
+  .num { color: #bd93f9; }
+  .op { color: #ff79c6; }
+
+  /* ── OUTPUT ── */
+  .output-block {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: #070d0a;
+    border: 1px solid rgba(62,207,142,0.2);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--green);
+    white-space: pre;
+    line-height: 1.8;
+  }
+
+  /* ── POINTS ── */
+  ul.points { list-style: none; }
+  ul.points li {
+    font-size: 13.5px;
+    color: var(--muted);
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  ul.points li:last-child { border-bottom: none; }
+  ul.points li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent2);
+    font-size: 11px;
+    top: 8px;
+  }
+  ul.points li strong { color: var(--text); font-weight: 600; }
+  ul.points li code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(124,106,255,0.12);
+    color: var(--accent2);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* ── FORMULA ── */
+  .formula {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 13px;
+    background: rgba(245,166,35,0.1);
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 6px;
+    padding: 6px 14px;
+    margin: 6px 0;
+  }
+
+  /* ── PROLOG QUERIES ── */
+  .query-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .query-item {
+    background: #0a0a0c;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .query-item .q { color: #8be9fd; margin-bottom: 3px; }
+  .query-item .r { color: var(--green); }
+
+  /* ════════════════════════════════════════
+     CHATBOT OVERLAY
+  ════════════════════════════════════════ */
+  .chat-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px);
+    animation: overlayIn 0.2s ease;
+    padding: 1rem;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .chat-overlay.open { display: flex; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Click outside to close */
+  .chat-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .chat-panel {
+    position: relative;
+    z-index: 1;
+    width: 420px;
+    max-width: 100%;
+    height: 600px;
+    max-height: calc(100vh - 2rem);
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: panelIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+  }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── Chat header ── */
+  .chat-head {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .chat-head-left { display: flex; align-items: center; gap: 10px; }
+  .chat-avatar {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: rgba(124,106,255,0.2);
+    border: 1px solid rgba(124,106,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .chat-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .chat-status {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 1px;
+  }
+  .chat-status::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+  .chat-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .chat-close:hover { color: var(--text); background: var(--surface); }
+
+  /* ── Messages ── */
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 99px; }
+
+  .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    animation: msgIn 0.18s ease;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .msg.user { flex-direction: row-reverse; }
+  .msg-bubble {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.bot .msg-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.user .msg-bubble {
+    background: rgba(124,106,255,0.2);
+    border: 1px solid rgba(124,106,255,0.3);
+    color: var(--text);
+    border-bottom-right-radius: 4px;
+  }
+  .msg-icon {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .msg.bot .msg-icon { background: rgba(124,106,255,0.15); border: 1px solid rgba(124,106,255,0.2); }
+  .msg.user .msg-icon { background: rgba(62,207,142,0.12); border: 1px solid rgba(62,207,142,0.2); }
+
+  /* Typing indicator */
+  .typing-indicator { display: flex; gap: 4px; padding: 4px 2px; }
+  .typing-indicator span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* ── Quick prompts ── */
+  .quick-prompts {
+    padding: 0 16px 10px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .qp-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .qp-btn:hover { background: rgba(124,106,255,0.12); color: var(--accent2); border-color: rgba(124,106,255,0.3); }
+
+  /* ── Input area ── */
+  .chat-input-area {
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text);
+    resize: none;
+    min-height: 42px;
+    max-height: 120px;
+    overflow-y: auto;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+  .chat-input:focus { border-color: rgba(124,106,255,0.5); }
+  .chat-input::placeholder { color: var(--dim); }
+
+  .chat-send {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: rgba(124,106,255,0.2);
+    border: 1px solid rgba(124,106,255,0.4);
+    color: var(--accent2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .chat-send:hover { background: rgba(124,106,255,0.35); }
+  .chat-send:active { transform: scale(0.94); }
+  .chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .chat-send svg { width: 16px; height: 16px; }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 99px; }
+
+  @media (max-width: 640px) {
+    .main { flex-direction: column; padding: 1rem; }
+    .sidebar { width: 100%; position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-label { display: none; }
+    .nav-btn { width: auto; font-size: 12px; padding: 6px 10px; }
+    .query-grid { grid-template-columns: 1fr; }
+    .chat-panel { width: 100%; height: 85vh; border-radius: 18px 18px 0 0; }
+    .chat-overlay { align-items: flex-end; justify-content: center; padding: 0; }
+    .header-inner { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-tag">B.E. Computer Engineering</div>
+      <h1>AI <span>Practicals</span><br>Lab Experiments</h1>
+      <p>// Artificial Intelligence — Python &amp; Prolog Programs</p>
+    </div>
+    <button class="chat-toggle-btn" onclick="openChat()">
+      <span class="btn-dot"></span>
+      Ask AI
+    </button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- SIDEBAR NAV -->
+  <nav class="sidebar">
+    <div class="nav-label">Experiments</div>
+    <button class="nav-btn active" onclick="show('exp3', this)">
+      <span class="nav-num">03</span> DFS
+    </button>
+    <button class="nav-btn" onclick="show('exp4', this)">
+      <span class="nav-num">04</span> BFS
+    </button>
+    <button class="nav-btn" onclick="show('exp5', this)">
+      <span class="nav-num">05</span> Best First
+    </button>
+    <button class="nav-btn" onclick="show('exp6', this)">
+      <span class="nav-num">06</span> A* Algorithm
+    </button>
+    <button class="nav-btn" onclick="show('exp7', this)">
+      <span class="nav-num">07</span> Prolog
+    </button>
+    <button class="nav-btn" onclick="show('exp8', this)">
+      <span class="nav-num">08</span> Naive Bayes
+    </button>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- EXP 3 — DFS -->
+    <div id="exp3" class="exp-panel active">
+      <div class="exp-hero">
+        <div class="exp-meta">
+          <span class="exp-num">Experiment 03</span>
+          <span class="exp-tag">Graph Traversal</span>
+        </div>
+        <h2>Depth First Search</h2>
+        <p class="aim-text">// Traverse a graph deeply using recursion, visiting each node once via a visited set.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#ff5f57"></span>
+          <span class="card-dot" style="background:#febc2e"></span>
+          <span class="card-dot" style="background:#28c840"></span>
+          <span class="card-title" style="margin-left:6px">dfs.py</span>
+        </div>
+        <div class="card-body">
+<pre class="code"><span class="cm"># Depth First Search (DFS) using recursion</span>
+
+graph = {
+    <span class="num">0</span>: [<span class="num">1</span>, <span class="num">2</span>],
+    <span class="num">1</span>: [<span class="num">0</span>, <span class="num">2</span>],
+    <span class="num">2</span>: [<span class="num">0</span>, <span class="num">1</span>, <span class="num">4</span>],
+    <span class="num">3</span>: [<span class="num">4</span>],
+    <span class="num">4</span>: [<span class="num">2</span>, <span class="num">3</span>]
+}
+
+visited <span class="op">=</span> <span class="fn">set</span>()
+
+<span class="kw">def</span> <span class="fn">dfs</span>(node, visited):
+    <span class="kw">if</span> node <span class="kw">not in</span> visited:
+        <span class="fn">print</span>(node, end<span class="op">=</span><span class="str">" -> "</span>)
+        visited.<span class="fn">add</span>(node)
+        <span class="kw">for</span> neighbor <span class="kw">in</span> graph[node]:
+            <span class="fn">dfs</span>(neighbor, visited)
+
+<span class="fn">print</span>(<span class="str">"DFS Traversal:"</span>)
+<span class="fn">dfs</span>(<span class="num">0</span>, visited)
+<span class="fn">print</span>(<span class="str">"END"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#3ecf8e"></span>
+          <span class="card-title" style="margin-left:6px">Output</span>
+        </div>
+        <div class="card-body">
+          <div class="output-block">DFS Traversal:
+0 -> 1 -> 2 -> 4 -> 3 -> END</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#a594ff"></span>
+          <span class="card-title" style="margin-left:6px">Short Explanation — Viva / Exam Ready</span>
+        </div>
+        <div class="card-body">
+          <ul class="points">
+            <li>DFS is a <strong>graph traversal</strong> algorithm.</li>
+            <li>It explores nodes <strong>deeply first</strong>, then backtracks.</li>
+            <li>It uses <strong>recursion</strong> or a <strong>stack</strong>.</li>
+            <li>It avoids revisiting nodes using a <code>visited</code> set.</li>
+            <li>Time Complexity: <code>O(V + E)</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 4 — BFS -->
+    <div id="exp4" class="exp-panel">
+      <div class="exp-hero">
+        <div class="exp-meta">
+          <span class="exp-num">Experiment 04</span>
+          <span class="exp-tag">Graph Traversal</span>
+        </div>
+        <h2>Breadth First Search</h2>
+        <p class="aim-text">// Traverse a graph level by level using a FIFO queue, visiting each node once.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#ff5f57"></span>
+          <span class="card-dot" style="background:#febc2e"></span>
+          <span class="card-dot" style="background:#28c840"></span>
+          <span class="card-title" style="margin-left:6px">bfs.py</span>
+        </div>
+        <div class="card-body">
+<pre class="code"><span class="cm"># Breadth First Search (BFS)</span>
+
+<span class="kw">from</span> collections <span class="kw">import</span> deque
+
+graph = {
+    <span class="num">0</span>: [<span class="num">1</span>, <span class="num">2</span>],
+    <span class="num">1</span>: [<span class="num">0</span>, <span class="num">2</span>],
+    <span class="num">2</span>: [<span class="num">0</span>, <span class="num">1</span>, <span class="num">4</span>],
+    <span class="num">3</span>: [<span class="num">4</span>],
+    <span class="num">4</span>: [<span class="num">2</span>, <span class="num">3</span>]
+}
+
+<span class="kw">def</span> <span class="fn">bfs</span>(start):
+    visited <span class="op">=</span> <span class="fn">set</span>()
+    queue <span class="op">=</span> <span class="fn">deque</span>()
+
+    queue.<span class="fn">append</span>(start)
+    visited.<span class="fn">add</span>(start)
+
+    <span class="kw">while</span> queue:
+        node <span class="op">=</span> queue.<span class="fn">popleft</span>()
+        <span class="fn">print</span>(node, end<span class="op">=</span><span class="str">" -> "</span>)
+
+        <span class="kw">for</span> neighbor <span class="kw">in</span> graph[node]:
+            <span class="kw">if</span> neighbor <span class="kw">not in</span> visited:
+                visited.<span class="fn">add</span>(neighbor)
+                queue.<span class="fn">append</span>(neighbor)
+
+<span class="fn">print</span>(<span class="str">"BFS Traversal:"</span>)
+<span class="fn">bfs</span>(<span class="num">0</span>)
+<span class="fn">print</span>(<span class="str">"END"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#3ecf8e"></span>
+          <span class="card-title" style="margin-left:6px">Output</span>
+        </div>
+        <div class="card-body">
+          <div class="output-block">BFS Traversal:
+0 -> 1 -> 2 -> 4 -> 3 -> END</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#a594ff"></span>
+          <span class="card-title" style="margin-left:6px">Short Explanation — Viva / Exam Ready</span>
+        </div>
+        <div class="card-body">
+          <ul class="points">
+            <li>BFS is a <strong>graph traversal</strong> algorithm.</li>
+            <li>It explores nodes <strong>level by level</strong> (breadth-wise).</li>
+            <li>It uses a <strong>queue (FIFO)</strong> data structure.</li>
+            <li>Each node is marked as <code>visited</code> to avoid cycles.</li>
+            <li>Time Complexity: <code>O(V + E)</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 5 — Best First -->
+    <div id="exp5" class="exp-panel">
+      <div class="exp-hero">
+        <div class="exp-meta">
+          <span class="exp-num">Experiment 05</span>
+          <span class="exp-tag">Informed Search</span>
+        </div>
+        <h2>Best First Search</h2>
+        <p class="aim-text">// Use a priority queue (min-heap) to always expand the most promising node first.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#ff5f57"></span>
+          <span class="card-dot" style="background:#febc2e"></span>
+          <span class="card-dot" style="background:#28c840"></span>
+          <span class="card-title" style="margin-left:6px">best_first.py</span>
+        </div>
+        <div class="card-body">
+<pre class="code"><span class="cm"># Best First Search using Priority Queue</span>
+
+<span class="kw">import</span> heapq
+
+graph = {
+    <span class="str">'S'</span>: [(<span class="str">'A'</span>, <span class="num">3</span>), (<span class="str">'B'</span>, <span class="num">4</span>), (<span class="str">'C'</span>, <span class="num">2</span>)],
+    <span class="str">'A'</span>: [(<span class="str">'D'</span>, <span class="num">6</span>), (<span class="str">'E'</span>, <span class="num">5</span>)],
+    <span class="str">'B'</span>: [(<span class="str">'F'</span>, <span class="num">7</span>), (<span class="str">'G'</span>, <span class="num">8</span>)],
+    <span class="str">'C'</span>: [(<span class="str">'H'</span>, <span class="num">1</span>)],
+    <span class="str">'D'</span>: [], <span class="str">'E'</span>: [], <span class="str">'F'</span>: [], <span class="str">'G'</span>: [],
+    <span class="str">'H'</span>: [(<span class="str">'I'</span>, <span class="num">0</span>)],
+    <span class="str">'I'</span>: []
+}
+
+<span class="kw">def</span> <span class="fn">best_first_search</span>(start, goal):
+    visited <span class="op">=</span> <span class="fn">set</span>()
+    pq <span class="op">=</span> []
+    heapq.<span class="fn">heappush</span>(pq, (<span class="num">0</span>, start))
+
+    <span class="fn">print</span>(<span class="str">"Traversal:"</span>)
+
+    <span class="kw">while</span> pq:
+        cost, node <span class="op">=</span> heapq.<span class="fn">heappop</span>(pq)
+
+        <span class="kw">if</span> node <span class="kw">not in</span> visited:
+            <span class="fn">print</span>(node, end<span class="op">=</span><span class="str">" -> "</span>)
+            visited.<span class="fn">add</span>(node)
+
+            <span class="kw">if</span> node <span class="op">==</span> goal:
+                <span class="fn">print</span>(<span class="str">"GOAL REACHED"</span>)
+                <span class="kw">return</span>
+
+            <span class="kw">for</span> neighbor, weight <span class="kw">in</span> graph[node]:
+                <span class="kw">if</span> neighbor <span class="kw">not in</span> visited:
+                    heapq.<span class="fn">heappush</span>(pq, (weight, neighbor))
+
+<span class="fn">best_first_search</span>(<span class="str">'S'</span>, <span class="str">'I'</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#3ecf8e"></span>
+          <span class="card-title" style="margin-left:6px">Output</span>
+        </div>
+        <div class="card-body">
+          <div class="output-block">Traversal:
+S -> C -> H -> I -> GOAL REACHED</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#a594ff"></span>
+          <span class="card-title" style="margin-left:6px">Short Explanation — Viva / Exam Ready</span>
+        </div>
+        <div class="card-body">
+          <ul class="points">
+            <li>Best First Search is an <strong>informed (heuristic)</strong> search algorithm.</li>
+            <li>It selects the most promising node using a <strong>cost/heuristic function</strong>.</li>
+            <li>It uses a <strong>priority queue (min-heap)</strong> instead of a normal queue.</li>
+            <li>Nodes with <strong>lowest cost</strong> are expanded first.</li>
+            <li>More efficient than BFS/DFS when heuristic is good.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 6 — A* -->
+    <div id="exp6" class="exp-panel">
+      <div class="exp-hero">
+        <div class="exp-meta">
+          <span class="exp-num">Experiment 06</span>
+          <span class="exp-tag">Optimal Pathfinding</span>
+        </div>
+        <h2>A* Algorithm</h2>
+        <p class="aim-text">// Find the optimal path using f(n) = g(n) + h(n) with open and closed lists.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#ff5f57"></span>
+          <span class="card-dot" style="background:#febc2e"></span>
+          <span class="card-dot" style="background:#28c840"></span>
+          <span class="card-title" style="margin-left:6px">astar.py</span>
+        </div>
+        <div class="card-body">
+<pre class="code"><span class="cm"># A* Algorithm using Priority Queue</span>
+
+<span class="kw">import</span> heapq
+
+graph = {
+    <span class="str">'S'</span>: [(<span class="str">'A'</span>, <span class="num">1</span>), (<span class="str">'B'</span>, <span class="num">4</span>)],
+    <span class="str">'A'</span>: [(<span class="str">'C'</span>, <span class="num">3</span>), (<span class="str">'D'</span>, <span class="num">2</span>)],
+    <span class="str">'B'</span>: [(<span class="str">'D'</span>, <span class="num">5</span>)],
+    <span class="str">'C'</span>: [(<span class="str">'G'</span>, <span class="num">4</span>)],
+    <span class="str">'D'</span>: [(<span class="str">'G'</span>, <span class="num">1</span>)],
+    <span class="str">'G'</span>: []
+}
+
+heuristic <span class="op">=</span> {
+    <span class="str">'S'</span>: <span class="num">7</span>, <span class="str">'A'</span>: <span class="num">6</span>, <span class="str">'B'</span>: <span class="num">5</span>,
+    <span class="str">'C'</span>: <span class="num">2</span>, <span class="str">'D'</span>: <span class="num">1</span>, <span class="str">'G'</span>: <span class="num">0</span>
+}
+
+<span class="kw">def</span> <span class="fn">a_star</span>(start, goal):
+    open_list <span class="op">=</span> []
+    heapq.<span class="fn">heappush</span>(open_list, (<span class="num">0</span>, start))
+    g_cost <span class="op">=</span> {start: <span class="num">0</span>}
+    parent <span class="op">=</span> {start: <span class="kw">None</span>}
+    closed_list <span class="op">=</span> <span class="fn">set</span>()
+
+    <span class="kw">while</span> open_list:
+        f, current <span class="op">=</span> heapq.<span class="fn">heappop</span>(open_list)
+
+        <span class="kw">if</span> current <span class="op">==</span> goal:
+            path <span class="op">=</span> []
+            <span class="kw">while</span> current:
+                path.<span class="fn">append</span>(current)
+                current <span class="op">=</span> parent[current]
+            <span class="kw">return</span> path[::<span class="op">-</span><span class="num">1</span>]
+
+        closed_list.<span class="fn">add</span>(current)
+
+        <span class="kw">for</span> neighbor, cost <span class="kw">in</span> graph[current]:
+            <span class="kw">if</span> neighbor <span class="kw">in</span> closed_list: <span class="kw">continue</span>
+            new_g <span class="op">=</span> g_cost[current] <span class="op">+</span> cost
+            <span class="kw">if</span> neighbor <span class="kw">not in</span> g_cost <span class="kw">or</span> new_g <span class="op">&lt;</span> g_cost[neighbor]:
+                g_cost[neighbor] <span class="op">=</span> new_g
+                f_val <span class="op">=</span> new_g <span class="op">+</span> heuristic[neighbor]
+                heapq.<span class="fn">heappush</span>(open_list, (f_val, neighbor))
+                parent[neighbor] <span class="op">=</span> current
+    <span class="kw">return None</span>
+
+path <span class="op">=</span> <span class="fn">a_star</span>(<span class="str">'S'</span>, <span class="str">'G'</span>)
+<span class="fn">print</span>(<span class="str">"Optimal Path:"</span>)
+<span class="fn">print</span>(<span class="str">" -> "</span>.<span class="fn">join</span>(path))</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#3ecf8e"></span>
+          <span class="card-title" style="margin-left:6px">Output</span>
+        </div>
+        <div class="card-body">
+          <div class="output-block">Optimal Path:
+S -> A -> D -> G</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#a594ff"></span>
+          <span class="card-title" style="margin-left:6px">Short Explanation — Viva / Exam Ready</span>
+        </div>
+        <div class="card-body">
+          <ul class="points">
+            <li>A* is an <strong>informed search algorithm</strong> used for pathfinding.</li>
+            <li><code>g(n)</code> → actual cost from start to current node.</li>
+            <li><code>h(n)</code> → heuristic (estimated cost to goal).</li>
+            <li>Total cost: <span class="formula">f(n) = g(n) + h(n)</span></li>
+            <li>Selects the node with the <strong>lowest f(n)</strong> first.</li>
+            <li>Uses <strong>OPEN</strong> (priority queue) and <strong>CLOSED</strong> (visited set).</li>
+            <li>Guarantees <strong>optimal and complete</strong> solution if heuristic is valid.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 7 — PROLOG -->
+    <div id="exp7" class="exp-panel">
+      <div class="exp-hero">
+        <div class="exp-meta">
+          <span class="exp-num">Experiment 07</span>
+          <span class="exp-tag">Logic Programming</span>
+        </div>
+        <h2>Family Tree — Prolog</h2>
+        <p class="aim-text">// Build a knowledge base of facts and rules; query relationships using Prolog's backtracking engine.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#ff5f57"></span>
+          <span class="card-dot" style="background:#febc2e"></span>
+          <span class="card-dot" style="background:#28c840"></span>
+          <span class="card-title" style="margin-left:6px">family_tree.pl</span>
+        </div>
+        <div class="card-body">
+<pre class="code"><span class="cm">% Facts (Parent relationships)</span>
+<span class="fn">parent</span>(a, c).  <span class="fn">parent</span>(b, c).
+<span class="fn">parent</span>(a, d).  <span class="fn">parent</span>(b, d).
+<span class="fn">parent</span>(c, e).  <span class="fn">parent</span>(c, f).
+<span class="fn">parent</span>(f, g).
+
+<span class="cm">% Gender facts</span>
+<span class="fn">male</span>(a).  <span class="fn">male</span>(d).  <span class="fn">male</span>(f).  <span class="fn">male</span>(g).
+<span class="fn">female</span>(b).  <span class="fn">female</span>(c).  <span class="fn">female</span>(e).
+
+<span class="cm">% Rules</span>
+<span class="fn">mother</span>(M, N) :- <span class="fn">parent</span>(M, N), <span class="fn">female</span>(M).
+<span class="fn">father</span>(M, N) :- <span class="fn">parent</span>(M, N), <span class="fn">male</span>(M).
+
+<span class="fn">brother</span>(X, Y) :- <span class="fn">parent</span>(Z, X), <span class="fn">parent</span>(Z, Y), <span class="fn">male</span>(X), X \= Y.
+<span class="fn">sister</span>(X, Y)  :- <span class="fn">parent</span>(Z, X), <span class="fn">parent</span>(Z, Y), <span class="fn">female</span>(X), X \= Y.
+
+<span class="fn">grandparent</span>(X, Y) :- <span class="fn">parent</span>(X, Z), <span class="fn">parent</span>(Z, Y).
+<span class="fn">grandfather</span>(X, Y) :- <span class="fn">father</span>(X, Z), <span class="fn">parent</span>(Z, Y).
+<span class="fn">grandmother</span>(X, Y) :- <span class="fn">mother</span>(X, Z), <span class="fn">parent</span>(Z, Y).
+
+<span class="fn">haschild</span>(X) :- <span class="fn">parent</span>(X, _).
+<span class="fn">uncle</span>(X, Y) :- <span class="fn">brother</span>(X, Z), <span class="fn">parent</span>(Z, Y).</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#3ecf8e"></span>
+          <span class="card-title" style="margin-left:6px">Sample Queries &amp; Output</span>
+        </div>
+        <div class="card-body">
+          <div class="query-grid">
+            <div class="query-item">
+              <div class="q">?- mother(b, c).</div>
+              <div class="r">true.</div>
+            </div>
+            <div class="query-item">
+              <div class="q">?- brother(d, c).</div>
+              <div class="r">true.</div>
+            </div>
+            <div class="query-item">
+              <div class="q">?- grandparent(a, e).</div>
+              <div class="r">true.</div>
+            </div>
+            <div class="query-item">
+              <div class="q">?- uncle(d, e).</div>
+              <div class="r">true.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#a594ff"></span>
+          <span class="card-title" style="margin-left:6px">Short Explanation — Viva / Exam Ready</span>
+        </div>
+        <div class="card-body">
+          <ul class="points">
+            <li>Prolog is a <strong>logic programming language</strong> used for AI problems.</li>
+            <li><strong>Facts</strong> define basic relationships: <code>parent</code>, <code>male</code>, <code>female</code>.</li>
+            <li><strong>Rules</strong> define derived relationships: <code>mother</code>, <code>brother</code>, <code>grandparent</code>, etc.</li>
+            <li>Facts + Rules together form a <strong>knowledge base</strong>.</li>
+            <li>Prolog uses <strong>backtracking</strong> and <strong>pattern matching</strong> to answer queries.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 8 — Naive Bayes -->
+    <div id="exp8" class="exp-panel">
+      <div class="exp-hero">
+        <div class="exp-meta">
+          <span class="exp-num">Experiment 08</span>
+          <span class="exp-tag">Machine Learning</span>
+        </div>
+        <h2>Naive Bayes Classifier</h2>
+        <p class="aim-text">// Classify data using Bayes theorem with Gaussian probability — no external libraries required.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#ff5f57"></span>
+          <span class="card-dot" style="background:#febc2e"></span>
+          <span class="card-dot" style="background:#28c840"></span>
+          <span class="card-title" style="margin-left:6px">naive_bayes.py</span>
+        </div>
+        <div class="card-body">
+<pre class="code"><span class="cm"># Naive Bayes Classifier (No external libraries)</span>
+
+<span class="kw">import</span> math
+
+<span class="cm"># Dataset: [Height, Weight, Class]</span>
+data <span class="op">=</span> [
+    [<span class="num">150</span>, <span class="num">50</span>, <span class="str">"Female"</span>], [<span class="num">160</span>, <span class="num">60</span>, <span class="str">"Female"</span>],
+    [<span class="num">170</span>, <span class="num">65</span>, <span class="str">"Male"</span>],   [<span class="num">180</span>, <span class="num">80</span>, <span class="str">"Male"</span>],
+    [<span class="num">155</span>, <span class="num">55</span>, <span class="str">"Female"</span>], [<span class="num">165</span>, <span class="num">62</span>, <span class="str">"Male"</span>]
+]
+
+male   <span class="op">=</span> [row <span class="kw">for</span> row <span class="kw">in</span> data <span class="kw">if</span> row[<span class="num">2</span>] <span class="op">==</span> <span class="str">"Male"</span>]
+female <span class="op">=</span> [row <span class="kw">for</span> row <span class="kw">in</span> data <span class="kw">if</span> row[<span class="num">2</span>] <span class="op">==</span> <span class="str">"Female"</span>]
+
+<span class="kw">def</span> <span class="fn">mean</span>(lst): <span class="kw">return</span> <span class="fn">sum</span>(lst) / <span class="fn">len</span>(lst)
+
+<span class="kw">def</span> <span class="fn">get_mean</span>(data, index):
+    <span class="kw">return</span> <span class="fn">mean</span>([row[index] <span class="kw">for</span> row <span class="kw">in</span> data])
+
+<span class="kw">def</span> <span class="fn">variance</span>(data, index, mean_val):
+    <span class="kw">return</span> <span class="fn">sum</span>((row[index] <span class="op">-</span> mean_val)<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> row <span class="kw">in</span> data) / <span class="fn">len</span>(data)
+
+<span class="kw">def</span> <span class="fn">gaussian_prob</span>(x, mean, var):
+    exponent <span class="op">=</span> math.<span class="fn">exp</span>(<span class="op">-</span>((x <span class="op">-</span> mean)<span class="op">**</span><span class="num">2</span> / (<span class="num">2</span> <span class="op">*</span> var)))
+    <span class="kw">return</span> (<span class="num">1</span> / math.<span class="fn">sqrt</span>(<span class="num">2</span> <span class="op">*</span> math.pi <span class="op">*</span> var)) <span class="op">*</span> exponent
+
+<span class="kw">def</span> <span class="fn">summarize</span>(data):
+    summary <span class="op">=</span> []
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(data[<span class="num">0</span>]) <span class="op">-</span> <span class="num">1</span>):
+        m <span class="op">=</span> <span class="fn">get_mean</span>(data, i)
+        v <span class="op">=</span> <span class="fn">variance</span>(data, i, m)
+        summary.<span class="fn">append</span>((m, v))
+    <span class="kw">return</span> summary
+
+male_summary   <span class="op">=</span> <span class="fn">summarize</span>(male)
+female_summary <span class="op">=</span> <span class="fn">summarize</span>(female)
+
+<span class="kw">def</span> <span class="fn">predict</span>(input_data):
+    prob_male <span class="op">=</span> prob_female <span class="op">=</span> <span class="num">1</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(input_data)):
+        m_mean, m_var <span class="op">=</span> male_summary[i]
+        f_mean, f_var <span class="op">=</span> female_summary[i]
+        prob_male   <span class="op">*=</span> <span class="fn">gaussian_prob</span>(input_data[i], m_mean, m_var)
+        prob_female <span class="op">*=</span> <span class="fn">gaussian_prob</span>(input_data[i], f_mean, f_var)
+    <span class="kw">return</span> <span class="str">"Male"</span> <span class="kw">if</span> prob_male <span class="op">&gt;</span> prob_female <span class="kw">else</span> <span class="str">"Female"</span>
+
+test <span class="op">=</span> [<span class="num">168</span>, <span class="num">65</span>]
+<span class="fn">print</span>(<span class="str">"Test Data:"</span>, test)
+<span class="fn">print</span>(<span class="str">"Predicted Class:"</span>, <span class="fn">predict</span>(test))</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#3ecf8e"></span>
+          <span class="card-title" style="margin-left:6px">Output</span>
+        </div>
+        <div class="card-body">
+          <div class="output-block">Test Data: [168, 65]
+Predicted Class: Male</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot" style="background:#a594ff"></span>
+          <span class="card-title" style="margin-left:6px">Short Explanation — Viva / Exam Ready</span>
+        </div>
+        <div class="card-body">
+          <ul class="points">
+            <li>Naive Bayes is a <strong>probability-based classifier</strong> using Bayes theorem.</li>
+            <li>It assumes all features are <strong>independent</strong> of each other.</li>
+            <li>We calculate <strong>mean</strong> and <strong>variance</strong> for each class.</li>
+            <li><strong>Gaussian formula</strong> computes probability for continuous data.</li>
+            <li>The class with <strong>higher probability</strong> is the predicted output.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<footer class="site-footer">
+  // AI Practicals &nbsp;·&nbsp; B.E. Computer Engineering &nbsp;·&nbsp; Powered by Mistral AI
+</footer>
+
+<!-- ════════════════════════════════════════
+     CHATBOT OVERLAY
+════════════════════════════════════════ -->
+<div class="chat-overlay" id="chatOverlay" onclick="handleOverlayClick(event)">
+  <div class="chat-panel" id="chatPanel">
+
+    <!-- Header -->
+    <div class="chat-head">
+      <div class="chat-head-left">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <div class="chat-name">AI Lab Assistant</div>
+          <div class="chat-status">online · Mistral AI</div>
+        </div>
+      </div>
+      <button class="chat-close" onclick="closeChat()" title="Close">✕</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">
+        <div class="msg-icon">🤖</div>
+        <div class="msg-bubble">Hey! I'm your AI Lab Assistant. Ask me anything about the experiments — DFS, BFS, A*, Prolog, Naive Bayes — or any CS/AI question. I'm here to help you ace your viva! 🎓</div>
+      </div>
+    </div>
+
+    <!-- Quick prompts -->
+    <div class="quick-prompts" id="quickPrompts">
+      <button class="qp-btn" onclick="sendQuick('What is DFS vs BFS?')">DFS vs BFS?</button>
+      <button class="qp-btn" onclick="sendQuick('Explain A* algorithm in simple terms')">Explain A*</button>
+      <button class="qp-btn" onclick="sendQuick('What are Prolog facts and rules?')">Prolog facts?</button>
+      <button class="qp-btn" onclick="sendQuick('Give me 5 viva questions on Naive Bayes')">Viva Q's</button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-area">
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        placeholder="Ask anything about AI practicals..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="chat-send" id="sendBtn" onclick="sendMessage()" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── Panel switching ──
+  function show(id, btn) {
+    document.querySelectorAll('.exp-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Chat open/close ──
+  function openChat() {
+    document.getElementById('chatOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('chatInput').focus(), 300);
+  }
+  function closeChat() {
+    document.getElementById('chatOverlay').classList.remove('open');
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('chatOverlay')) closeChat();
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeChat();
+  });
+
+  // ── Message history for context ──
+  const messageHistory = [];
+
+  // ── Render a message bubble ──
+  function addMessage(role, text) {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = `
+      <div class="msg-icon">${role === 'bot' ? '🤖' : '👤'}</div>
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return div;
+  }
+
+  // ── Typing indicator ──
+  function showTyping() {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.id = 'typingIndicator';
+    div.innerHTML = `
+      <div class="msg-icon">🤖</div>
+      <div class="msg-bubble" style="padding: 12px 16px;">
+        <div class="typing-indicator"><span></span><span></span><span></span></div>
+      </div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+  function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  // ── Send message ──
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Hide quick prompts after first user message
+    document.getElementById('quickPrompts').style.display = 'none';
+
+    // Add user message to UI and history
+    addMessage('user', text);
+    messageHistory.push({ role: 'user', content: text });
+
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+
+    showTyping();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: messageHistory })
+      });
+
+      removeTyping();
+
+      if (!res.ok) {
+        const err = await res.json();
+        addMessage('bot', `⚠️ Error: ${err.error || 'Something went wrong. Please try again.'}`);
+        return;
+      }
+
+      const data = await res.json();
+      const reply = data.reply;
+
+      addMessage('bot', reply);
+      messageHistory.push({ role: 'assistant', content: reply });
+
+    } catch (err) {
+      removeTyping();
+      addMessage('bot', '⚠️ Network error. Make sure the server is running and try again.');
+    } finally {
+      document.getElementById('sendBtn').disabled = false;
+      input.focus();
+    }
+  }
+
+  // ── Quick prompt shortcut ──
+  function sendQuick(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+
+  // ── Enter to send (Shift+Enter for newline) ──
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  // ── Auto-resize textarea ──
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  // ── Escape HTML ──
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>');
+  }
+</script>
+
+</body>
+</html>
